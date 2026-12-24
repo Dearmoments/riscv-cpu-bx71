@@ -1,0 +1,62 @@
+# Vivado build artifacts
+*.runs/
+*.cache/
+*.sim/
+*.ip_user_files/
+*.hw/
+*.hbs/
+*.gen/
+.Xil/
+*.jou
+*.log
+*.str
+*.bit
+*.xsa
+*.hdf
+*.pb
+
+# Quartus build artifacts
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.done
+*.pin
+*.sof
+*.pof
+*.jdi
+
+# ModelSim / Simulation outputs
+work/
+__Previews/
+transcript
+*.wlf
+*.vstf
+*_record.txt
+*_info.txt
+
+# C / Assembly / Visual Studio binaries
+*.o
+*.elf
+*.bin
+*.dis
+*.a
+*.exe
+*.pdb
+*.ilk
+*.obj
+*.idb
+*.tlog
+Debug/
+Release/
+
+# Backups & OS clutter
+*.bak
+~$*
+.DS_Store
+Thumbs.db

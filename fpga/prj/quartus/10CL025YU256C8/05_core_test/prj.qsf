@@ -1,0 +1,165 @@
+# -------------------------------------------------------------------------- #
+#
+# Copyright (C) 2017  Intel Corporation. All rights reserved.
+# Your use of Intel Corporation's design tools, logic functions 
+# and other software and tools, and its AMPP partner logic 
+# functions, and any output files from any of the foregoing 
+# (including device programming or simulation files), and any 
+# associated documentation or information are expressly subject 
+# to the terms and conditions of the Intel Program License 
+# Subscription Agreement, the Intel Quartus Prime License Agreement,
+# the Intel FPGA IP License Agreement, or other applicable license
+# agreement, including, without limitation, that your use is for
+# the sole purpose of programming logic devices manufactured by
+# Intel and sold by Intel or its authorized distributors.  Please
+# refer to the applicable agreement for further details.
+#
+# -------------------------------------------------------------------------- #
+#
+# Quartus Prime
+# Version 17.1.0 Build 590 10/25/2017 SJ Lite Edition
+# Date created = 16:06:09  May 24, 2020
+#
+# -------------------------------------------------------------------------- #
+#
+# Notes:
+#
+# 1) The default values for assignments are stored in the file:
+#		prj_assignment_defaults.qdf
+#    If this file doesn't exist, see file:
+#		assignment_defaults.qdf
+#
+# 2) Altera recommends that you do not modify this file. This
+#    file is updated automatically by the Quartus Prime software
+#    and any changes you make may be lost or overwritten.
+#
+# -------------------------------------------------------------------------- #
+
+
+set_global_assignment -name FAMILY "Cyclone 10 LP"
+set_global_assignment -name DEVICE 10CL025YU256C8G
+set_global_assignment -name TOP_LEVEL_ENTITY core_test
+set_global_assignment -name ORIGINAL_QUARTUS_VERSION 17.1.0
+set_global_assignment -name PROJECT_CREATION_TIME_DATE "16:06:09  MAY 24, 2020"
+set_global_assignment -name LAST_QUARTUS_VERSION "17.1.0 SP0.12std Lite Edition"
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
+set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
+set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 1
+set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
+set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
+set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
+set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
+set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
+set_location_assignment PIN_E1 -to clk
+set_location_assignment PIN_M15 -to rest
+set_global_assignment -name ENABLE_SIGNALTAP ON
+set_global_assignment -name USE_SIGNALTAP_FILE stp1.stp
+set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to rest
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[31]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[30]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[29]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[28]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[27]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[26]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[25]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[24]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[23]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[22]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[21]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[20]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[19]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[18]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[17]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[16]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[15]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[14]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[13]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[12]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[11]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[10]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[9]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[8]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[7]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[6]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[5]
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to io[4]
+set_global_assignment -name ENABLE_OCT_DONE OFF
+set_global_assignment -name ENABLE_CONFIGURATION_PINS OFF
+set_global_assignment -name ENABLE_BOOT_SEL_PIN OFF
+set_global_assignment -name STRATIXV_CONFIGURATION_SCHEME "PASSIVE SERIAL"
+set_global_assignment -name USE_CONFIGURATION_DEVICE OFF
+set_global_assignment -name CRC_ERROR_OPEN_DRAIN OFF
+set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED"
+set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -rise
+set_global_assignment -name OUTPUT_IO_TIMING_NEAR_END_VMEAS "HALF VCCIO" -fall
+set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -rise
+set_global_assignment -name OUTPUT_IO_TIMING_FAR_END_VMEAS "HALF SIGNAL SWING" -fall
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/peripheral/uart.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/peripheral/gpio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core_test/ram/avl_dual_port_ram.sv
+set_global_assignment -name QIP_FILE ../../../../rtl/core_test/pll/PLL.qip
+set_global_assignment -name SDC_FILE prj.out.sdc
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core_test/core_test.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_cmd_t_mux.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_type.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_priority_encoder.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_n21_arb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_n21.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_n2n.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_interface.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_define.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_default_slave.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_default_master.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_adapter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/bus/avl_bus_12n.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_rw_tag.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_rw_dre.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_rw_data.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_rw.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_ri.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_define.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_ctr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache_arb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/cache/cache.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/config/config.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_wb.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_type.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ma_lsu_generate_data.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ma_lsu_generate_addr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ma_lsu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ma.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_if_generate_istr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_if_generate_access_bus_addr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_if_addr_data_shift_buff.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_if.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_id_risk_detct.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_id_reg_file.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_id_istr_dc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_id_istr_c2i.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_id_istr_alu_dc.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_id.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ex_bypass.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ex_br.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ex_alu_shift.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ex_alu_mul_div.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ex_alu.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_ex.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core_define.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/core/core.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/define/define.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/fifo/fifo_sync_bypass.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/fifo/fifo_sync.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/mux/mux_n21.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../../../../rtl/ram/dualPortRam.sv
+set_global_assignment -name SIGNALTAP_FILE stp1.stp
+set_global_assignment -name QIP_FILE ../../../../rtl/core_test/ram/ram.qip
+set_location_assignment PIN_R10 -to uart_tx
+set_location_assignment PIN_R16 -to gpio_io[0]
+set_location_assignment PIN_P16 -to gpio_io[1]
+set_location_assignment PIN_N15 -to gpio_io[2]
+set_location_assignment PIN_N16 -to gpio_io[3]
+set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp
+set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
