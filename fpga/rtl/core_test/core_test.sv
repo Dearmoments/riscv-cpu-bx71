@@ -1,8 +1,8 @@
 module core_test (
-  input  logic clk,
-  input  logic rest,
-  inout  wire  gpio_io[31:0],
-  output wire  uart_tx
+  input  logic       clk,
+  input  logic       rest,
+  inout  wire [31:0] gpio_io,
+  output wire        uart_tx
 );
 
 i_avl_bus avl_bus_istr();
@@ -32,7 +32,8 @@ core core_inst0(
   .csr_read_data  (),
   .csr_write      (),
   .csr_write_addr (),
-  .csr_write_data ()
+  .csr_write_data (),
+  .dbg_pc         ()
 );
 
 avl_dual_port_ram #(
@@ -45,18 +46,22 @@ avl_dual_port_ram #(
 );
 
 gpio gpio_inst0(
-  .clk    (pll_c0),
-  .rest   (rest  ),
-  .avl_s0 (avl_bus_data_bus_out[1]),
-  .io     (gpio_io)
+  .clk      (pll_c0),
+  .rest     (rest  ),
+  .avl_s0   (avl_bus_data_bus_out[1]),
+  .io       (gpio_io),
+  .dbg_odr  (),
+  .dbg_mode ()
 );
 
 uart uart_inst0(
-  .clk    (pll_c0),
-  .rest   (rest  ),
-  .avl_s0 (avl_bus_data_bus_out[2]),
-  .rx     (),
-  .tx     (uart_tx)
+  .clk           (pll_c0),
+  .rest          (rest  ),
+  .avl_s0        (avl_bus_data_bus_out[2]),
+  .rx            (1'b1),
+  .tx            (uart_tx),
+  .tx_byte_valid (),
+  .tx_byte       ()
 );
 
 localparam int AVL_BUS_DATA_BUS_ADDR_MAP_TAB_FIELD_LEN[0:31]  = '{

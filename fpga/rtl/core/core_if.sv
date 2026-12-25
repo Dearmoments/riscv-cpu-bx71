@@ -22,7 +22,8 @@ module core_if #(
   output  logic         fd_jump,
   input   logic         fd_ready,
   /*其它控制信号*/
-  input   logic         ctr_stop            /*停止cpu*/
+  input   logic         ctr_stop,           /*停止cpu*/
+  output  logic[31:0]   dbg_pc
 );
 /* CODEDOC: IF is built around two small queues instead of a single blocking
  * bus request.  wait_fifo tracks outstanding read addresses, shift_fifo caches
@@ -162,29 +163,30 @@ assign if_stop                            = ctr_stop||istr_fifo_full;
  */
 always @(*) begin
   if(jump_en) begin
-    next_pc_sel<=4'd2;
+    next_pc_sel = 3'd2;
   end
   else if(bp_jump_en||istr_is_mret) begin
-    next_pc_sel<=bp_jump_en?4'd3:4'd1;
+    next_pc_sel = bp_jump_en ? 3'd3 : 3'd1;
   end
   else if(istr_valid) begin
-    next_pc_sel<=4'd4;
+    next_pc_sel = 3'd4;
   end
   else begin
-    next_pc_sel=4'd0;
+    next_pc_sel = 3'd0;
   end
 end
 /*计算下一个pc*/
 always @(*) begin
   case(next_pc_sel)
-    4'd0:next_pc=pc;            /*不动*/
-    4'd1:next_pc=csr_mepc;      /*异常返回*/
-    4'd2:next_pc=jump_addr;     /*跳转到指定的地址,该地址由EX模块提供*/
-    4'd3:next_pc=bp_jump_addr;  /*分支跳转,跳转地址由分支预测器提供*/
-    4'd4:next_pc=pc+pc_offset;  /*pc自加*/
+    3'd0:next_pc=pc;            /*不动*/
+    3'd1:next_pc=csr_mepc;      /*异常返回*/
+    3'd2:next_pc=jump_addr;     /*跳转到指定的地址,该地址由EX模块提供*/
+    3'd3:next_pc=bp_jump_addr;  /*分支跳转,跳转地址由分支预测器提供*/
+    3'd4:next_pc=pc+pc_offset;  /*pc自加*/
     default:next_pc=REST_ADDR;  /*发生异常,返回到复位地址*/
   endcase
 end
+assign dbg_pc = pc;
 /*表示当前pc寄存器中的值是否有效(除了复位后的第一个时钟周期外,其余时间全部有效)*/
 always @(posedge clk or negedge rest) begin
   if(!rest) begin

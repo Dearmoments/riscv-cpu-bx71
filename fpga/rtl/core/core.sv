@@ -8,7 +8,8 @@ module core(
   output logic[11:0] csr_write_addr,
   output logic[31:0] csr_write_data,
   i_avl_bus.master   avl_m0_istr,
-  i_avl_bus.master   avl_m1_data
+  i_avl_bus.master   avl_m1_data,
+  output logic[31:0] dbg_pc
 );
 
 /* CODEDOC: Core top-level wires the classic five-stage path used in this
@@ -119,7 +120,8 @@ core_if_inst0(
   .fd_istr                    (fd_istr                      ),
   .fd_pc                      (fd_pc                        ),
   .fd_jump                    (fd_jump                      ),
-  .ctr_stop                   (1'd0                         )
+  .ctr_stop                   (1'd0                         ),
+  .dbg_pc                     (dbg_pc                       )
 );
 
 /* CODEDOC: ID is the only stage that reads the register file and CSRs.  It

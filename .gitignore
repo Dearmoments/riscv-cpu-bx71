@@ -7,6 +7,8 @@
 *.hbs/
 *.gen/
 .Xil/
+fpga/bx71/vivado_proj/
+fpga/bx71/out/
 *.jou
 *.log
 *.str

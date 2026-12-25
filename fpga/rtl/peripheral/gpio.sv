@@ -1,8 +1,10 @@
 module gpio (
-  input logic     clk,
-  input logic     rest,
-  i_avl_bus.slave avl_s0,
-  inout logic     io[31:0]
+  input  logic        clk,
+  input  logic        rest,
+  i_avl_bus.slave     avl_s0,
+  inout  wire  [31:0] io,
+  output logic [31:0] dbg_odr,
+  output logic [31:0] dbg_mode
 );
 /***************************************************************************
 寄存器组
@@ -25,8 +27,9 @@ endgenerate
 ***************************************************************************/
 always @(posedge clk or negedge rest) begin
   if(!rest) begin
-    reg_odr <=32'd0;
-    reg_mode<=32'd0;
+    reg_odr          <= 32'd0;
+    reg_mode         <= 32'd0;
+    avl_s0.read_data <= 32'd0;
   end
   else begin
     if(avl_s0.write) begin
@@ -49,6 +52,8 @@ end
 always @(posedge clk) begin
   avl_s0.read_data_valid<=avl_s0.read;
 end
-assign avl_s0.request_ready = 1;
+assign avl_s0.request_ready = 1'b1;
+assign dbg_odr  = reg_odr;
+assign dbg_mode = reg_mode;
 
 endmodule

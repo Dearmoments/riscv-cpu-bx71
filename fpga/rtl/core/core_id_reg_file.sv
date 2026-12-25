@@ -22,14 +22,14 @@ logic[4:0]  temp_addr_0,temp_addr_1;
 always @(posedge clk) begin
   /*读取数据*/
   if(read_0_en) begin
-    temp_addr_0=read_0_addr;
+    temp_addr_0 <= read_0_addr;
   end
   if(read_1_en) begin
-    temp_addr_1=read_1_addr;
+    temp_addr_1 <= read_1_addr;
   end
   /*写*/
   if(write_en) begin
-    regs[write_addr]=write_data;
+    regs[write_addr] <= write_data;
   end
 end
 /*选择*/
