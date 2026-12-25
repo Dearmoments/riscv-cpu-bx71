@@ -38,7 +38,7 @@ assign rs1_mw_corl  =(de_rs1==mw_rd)&&de_rs1_valid&&mw_reg_write&&mw_valid&&de_v
 assign rs2_em_corl  =(de_rs2==em_rd)&&de_rs2_valid&&em_reg_write&&em_valid&&de_valid;
 assign rs2_mw_corl  =(de_rs2==mw_rd)&&de_rs2_valid&&mw_reg_write&&mw_valid&&de_valid;
 assign csr_em_corl  =(de_csr==em_csr)&&de_csr_valid&&em_csr_write&&em_valid&&de_valid;
-assign csr_mw_corl  =(de_csr==mw_csr)&&de_csr_valid&&em_csr_write&&mw_valid&&de_valid;
+assign csr_mw_corl  =(de_csr==mw_csr)&&de_csr_valid&&mw_csr_write&&mw_valid&&de_valid;
 assign start_handle =(rs1_mw_corl|rs2_mw_corl)?mw_mem_data_valid:de_start_handle;
 /*rs1 sel*/
 always @(*) begin

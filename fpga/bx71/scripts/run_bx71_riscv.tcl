@@ -106,10 +106,10 @@ puts [format "      GPIO_MODE      = 0x%08X" $mode]
 puts [format "      GPIO_ODR       = 0x%08X" $odr]
 puts [format "      UART_TX_TOTAL  = %u bytes captured" $total]
 
-# Drain up to 256 bytes from PL UART capture FIFO and forward each byte to onboard COM14!
+# Drain up to 1024 bytes from PL UART capture FIFO and forward each byte to onboard COM14!
 set captured ""
 set n_read 0
-while {$n_read < 256} {
+while {$n_read < 1024} {
     set w [rd32 $REG_POP]
     if {($w & 0x80000000) == 0} break
     set ch [expr {$w & 0xFF}]

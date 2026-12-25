@@ -71,10 +71,10 @@ generate
         else begin
           if(write&&(!full||read)) begin
             array[rear[ADDR_WIDTH-2:0]]<=write_data;
-            rear=rear+1'd1;
+            rear<=rear+1'd1;
           end
           if(read&&!empty) begin
-            front=front+1'd1;
+            front<=front+1'd1;
           end
         end
       end

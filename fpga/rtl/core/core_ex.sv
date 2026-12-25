@@ -144,13 +144,13 @@ assign csr_data_mem_data_in[2]=rs2_value;
 assign csr_data_mem_data_sel=de_em_csr_data_mem_data_sel;
 
 assign alu_in1_in[0]=rs1_value;
-assign alu_in1_in[1]=de_zimm;
+assign alu_in1_in[1]={27'd0, de_zimm};
 assign alu_in1_in[2]=de_pc;
 assign alu_in1_sel=de_alu_in_1_sel;
 
 assign alu_in2_in[0]=rs2_value;
 assign alu_in2_in[1]=de_imm;
-assign alu_in2_in[2]=de_csr_value;
+assign alu_in2_in[2]=csr_value;
 assign alu_in2_sel=de_alu_in_2_sel;
 
 /**************************************************************

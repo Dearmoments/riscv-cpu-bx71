@@ -103,14 +103,7 @@ endfunction
 function logic[31:0] istr_get_imm (logic [31:0] istr);
   logic[31:0] imm;
   case(istr[6:2])
-    `ISTR_IA:begin
-        if(istr[14:12]==`ISTR_IA_SLTIU_FUNCT3) begin
-          imm=istr_get_imm_i_u(istr);  /*立即数与寄存器中数据的算术操作*/
-        end
-        else begin
-          imm=istr_get_imm_i(istr);   /*立即数与寄存器中数据的算术操作*/
-        end
-      end
+    `ISTR_IA:imm=istr_get_imm_i(istr);  /* RV32I spec: SLTIU sign-extends imm[11:0] before unsigned compare */
     `ISTR_LD:imm=istr_get_imm_i(istr);  /*Load指令的地址偏移*/
     `ISTR_SD:imm=istr_get_imm_s(istr);  /*Store指令的地址偏移*/
     `ISTR_BR:imm=istr_get_imm_sb(istr); /*分支指令的地址偏移*/
@@ -300,10 +293,6 @@ assign reg_data_mem_addr_sel_is_alu     = istr_dc_info.istr_is_ra||
                                           istr_dc_info.istr_is_ia||
                                           istr_dc_info.istr_is_ld||
                                           istr_dc_info.istr_is_sd||
-                                          istr_dc_info.istr_is_sys_csrrs ||
-                                          istr_dc_info.istr_is_sys_csrrc ||
-                                          istr_dc_info.istr_is_sys_csrrsi||
-                                          istr_dc_info.istr_is_sys_csrrci||
                                           istr_dc_info.istr_is_auipc;
 assign reg_data_mem_addr_sel_is_imm     = istr_dc_info.istr_is_lui;
 assign reg_data_mem_addr_sel_is_csr     = istr_dc_info.istr_is_sys_csrrw ||
@@ -320,14 +309,9 @@ assign reg_data_mem_addr_sel            = {2{reg_data_mem_addr_sel_is_alu   }}&2
                                           {2{reg_data_mem_addr_sel_is_csr   }}&2'd2|
                                           {2{reg_data_mem_addr_sel_is_pc_add}}&2'd3;
 
-assign csr_data_mem_data_sel_is_alu     = !csr_data_mem_data_sel_is_rs1;
-assign csr_data_mem_data_sel_is_rs1     = istr_dc_info.istr_is_sys_csrrw ||
-                                          istr_dc_info.istr_is_sys_csrrs ||
-                                          istr_dc_info.istr_is_sys_csrrc ||
-                                          istr_dc_info.istr_is_sys_csrrwi||
-                                          istr_dc_info.istr_is_sys_csrrsi||
-                                          istr_dc_info.istr_is_sys_csrrci;
+assign csr_data_mem_data_sel_is_rs1     = istr_dc_info.istr_is_sys_csrrw;
 assign csr_data_mem_data_sel_is_rs2     = istr_dc_info.istr_is_sd;
+assign csr_data_mem_data_sel_is_alu     = !csr_data_mem_data_sel_is_rs1 && !csr_data_mem_data_sel_is_rs2;
 assign csr_data_mem_data_sel            = {2{csr_data_mem_data_sel_is_alu}}&2'd0|
                                           {2{csr_data_mem_data_sel_is_rs1}}&2'd1|
                                           {2{csr_data_mem_data_sel_is_rs2}}&2'd2;
@@ -338,12 +322,11 @@ assign reg_file_read_1_addr   =  istr_rs2;
 assign reg_file_read_0_en     =  de_ready;
 assign reg_file_read_1_en     =  de_ready;
 assign csr_read_addr          =  istr_get_csr(istr);
-assign csr_read               =  (istr_dc_info.istr_is_sys_csrrw ||
-                                  istr_dc_info.istr_is_sys_csrrs ||
-                                  istr_dc_info.istr_is_sys_csrrc ||
-                                  istr_dc_info.istr_is_sys_csrrwi||
-                                  istr_dc_info.istr_is_sys_csrrsi||
-                                  istr_dc_info.istr_is_sys_csrrci)&&(istr_rd!=5'd0)&&fd_ready;
+assign csr_read               =  ((((istr_dc_info.istr_is_sys_csrrw || istr_dc_info.istr_is_sys_csrrwi) && (istr_rd != 5'd0)) ||
+                                     istr_dc_info.istr_is_sys_csrrs  ||
+                                     istr_dc_info.istr_is_sys_csrrc  ||
+                                     istr_dc_info.istr_is_sys_csrrsi ||
+                                     istr_dc_info.istr_is_sys_csrrci)) && fd_ready;
 assign reg_file_write_en      =  wb_reg_write&wb_valid;
 assign reg_file_write_addr    =  wb_rd;
 assign reg_file_write_data    =  wb_reg_data;
@@ -378,6 +361,7 @@ always @(posedge clk or negedge rest) begin
     de_is_br       <= 1'd0;
     de_valid       <=1'd0;
     de_start_handle<=1'd0;
+    de_csr_value   <=32'd0;
     de_alu_op      <= `ALU_OP_NOP;
     de_br_op       <= `BR_OP_FALSE;
     de_jump        <= 1'd0;
@@ -395,6 +379,7 @@ always @(posedge clk or negedge rest) begin
       de_pc                       <= fd_pc;
       de_imm                      <= istr_get_imm(istr);
       de_csr                      <= istr_get_csr(istr);
+      de_csr_value                <= (wb_valid && wb_csr_write && (wb_csr == istr_get_csr(istr))) ? wb_csr_data : csr_read_data;
       de_rd                       <= istr_rd;
       de_mem_op                   <= mem_op;
       de_istr_width               <= fd_istr[1:0]==2'd3;
@@ -432,14 +417,13 @@ always @(posedge clk or negedge rest) begin
         de_mem_read   <= 1'd0;
         de_csr_valid  <= 1'd0;
       end
-    end begin
+    end else begin
       de_start_handle<=1'd0;
     end
   end
 end
 assign de_rs1_value=reg_file_read_0_data;
 assign de_rs2_value=reg_file_read_1_data;
-assign de_csr_value=csr_read_data;
 
 /****************************************************************************************
 module实例化

@@ -35,30 +35,30 @@ logic lsu_cmd_send_done;
 
 always @(posedge clk or negedge rest) begin
   if(!rest) begin
-    mw_valid          = 1'd0;
-    mw_reg_data       = 1'd0;
-    mw_csr_data       = 1'd0;
-    mw_rd             = 1'd0;
-    mw_reg_write      = 1'd0;
-    mw_reg_write_sel  = 1'd0;
-    mw_csr            = 1'd0;
-    mw_csr_write      = 1'd0;
+    mw_valid          <= 1'd0;
+    mw_reg_data       <= 32'd0;
+    mw_csr_data       <= 32'd0;
+    mw_rd             <= 5'd0;
+    mw_reg_write      <= 1'd0;
+    mw_reg_write_sel  <= 1'd0;
+    mw_csr            <= 12'd0;
+    mw_csr_write      <= 1'd0;
   end
   else begin
     if(mw_ready&&em_ready) begin
-      mw_valid          = em_valid;
-      mw_reg_data       = em_reg_data_mem_addr;
-      mw_csr_data       = em_csr_data_mem_data;
-      mw_rd             = em_rd;
-      mw_reg_write      = em_reg_write;
-      mw_reg_write_sel  = em_mem_read?1'd1:1'd0;
-      mw_csr            = em_csr;
-      mw_csr_write      = em_csr_write;
+      mw_valid          <= em_valid;
+      mw_reg_data       <= em_reg_data_mem_addr;
+      mw_csr_data       <= em_csr_data_mem_data;
+      mw_rd             <= em_rd;
+      mw_reg_write      <= em_reg_write;
+      mw_reg_write_sel  <= em_mem_read?1'd1:1'd0;
+      mw_csr            <= em_csr;
+      mw_csr_write      <= em_csr_write;
     end
     else if(mw_ready) begin
-      mw_reg_write      = 1'd0;
-      mw_csr_write      = 1'd0;
-      mw_reg_write_sel  = 1'd0;
+      mw_reg_write      <= 1'd0;
+      mw_csr_write      <= 1'd0;
+      mw_reg_write_sel  <= 1'd0;
     end
   end
 end
@@ -79,9 +79,5 @@ core_ma_lsu core_ma_lsu_inst0(
   .mem_read_data_valid(mw_mem_data_valid    ),
   .avl_m0             (avl_m0               )
 );
-
-always @(posedge clk) begin
-  
-end
 
 endmodule
