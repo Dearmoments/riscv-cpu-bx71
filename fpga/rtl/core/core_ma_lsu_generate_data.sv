@@ -34,7 +34,7 @@ assign read_data_mux_in[3]= {data[0][23: 0],data[addr_valid[1]][31:24]};
 assign read_data_mux_sel  = mem_addr[1:0];
 
 assign data_valid[0]=avl_m0_read_data_valid;
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     data_valid[1]<=1'd0;
   end

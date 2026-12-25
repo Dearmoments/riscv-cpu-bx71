@@ -1,14 +1,14 @@
-"""Convert raw little-endian .bin to Xilinx .mem (16384 x 32-bit hex words)."""
+"""Convert raw little-endian .bin to Xilinx .mem (32768 x 32-bit hex words)."""
 import sys
 
 
 def main():
     if len(sys.argv) < 3:
-        print("Usage: bin2mem.py <input.bin> <output.mem> [depth=16384]", file=sys.stderr)
+        print("Usage: bin2mem.py <input.bin> <output.mem> [depth=32768]", file=sys.stderr)
         sys.exit(2)
     in_bin = sys.argv[1]
     out_mem = sys.argv[2]
-    depth = int(sys.argv[3]) if len(sys.argv) > 3 else 16384
+    depth = int(sys.argv[3]) if len(sys.argv) > 3 else 32768
 
     with open(in_bin, "rb") as f:
         data = f.read()

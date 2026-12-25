@@ -1,0 +1,31 @@
+BX71 XC7Z010 / Vivado 2024.2 / 2026-12-25 / M5 50MHz
+Selected unmodified lines from routed timing and utilization reports
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+      1.774        0.000                      0                11690        0.029        0.000                      0                11690        5.845        0.000                       0                  3651
+All user specified timing constraints are met.
+  fast_raw  {0.000 4.000}        8.000           125.000
+  pix_raw   {0.000 20.000}       40.000          25.000
+clk_fpga_0  {0.000 10.000}       20.000          50.000
+  Source:                 u_riscv/u_ram/u_tdpram/xpm_memory_base_inst/gen_wr_b.gen_byte_narrow.for_mem_cols[1].mem_reg_2_0_1/CLKARDCLK
+  Destination:            u_riscv/u_core/core_if_inst0/fifo_sync_inst0_istr_fifo/array_reg[1][29]/CE
+  Path Group:             clk_fpga_0
+  Requirement:            20.000ns  (clk_fpga_0 rise@20.000ns - clk_fpga_0 rise@0.000ns)
+  Data Path Delay:        17.420ns  (logic 5.240ns (30.081%)  route 12.180ns (69.919%))
+  Logic Levels:           16  (CARRY4=3 LUT2=1 LUT3=2 LUT4=1 LUT5=2 LUT6=7)
+| Slice LUTs                 | 4340 |     0 |          0 |     17600 | 24.66 |
+| Slice Registers            | 3175 |     0 |          0 |     35200 |  9.02 |
+| Slice Registers                            | 3175 |     0 |          0 |     35200 |  9.02 |
+| Block RAM Tile    | 34.5 |     0 |          0 |        60 | 57.50 |
+| DSPs      |    0 |     0 |          0 |        80 |  0.00 |
+
+DRC summary
+             Checks found: 38
+| PDRC-132 | Warning  | SLICE_PairEqSame_A6A5_WARN | 2      |
+| PDRC-134 | Warning  | SLICE_PairEqSame_B6B5_WARN | 1      |
+| PDRC-136 | Warning  | SLICE_PairEqSame_C6C5_WARN | 14     |
+| PDRC-138 | Warning  | SLICE_PairEqSame_D6D5_WARN | 13     |
+| PDRC-140 | Warning  | SLICE_PairEqSame_A6A5_WARN | 1      |
+| PDRC-144 | Warning  | SLICE_PairEqSame_C6C5_WARN | 3      |
+| PDRC-146 | Warning  | SLICE_PairEqSame_D6D5_WARN | 4      |
+BX71 CLOCK: 250449719 cycles, 5007141 us, 50.019 MHz (read spans 619 and 9443 us)

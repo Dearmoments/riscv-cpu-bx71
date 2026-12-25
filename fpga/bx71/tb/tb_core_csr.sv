@@ -16,7 +16,9 @@ module tb_core_csr;
   i_avl_bus avl_istr();
   i_avl_bus avl_data();
 
-  core dut (
+  core #(.EXTERNAL_CSR(1'b1)) dut (
+    .mtip           (1'b0),
+    .dbg_trap_timer (),
     .clk            (clk),
     .rest           (rest),
     .csr_read       (csr_read),

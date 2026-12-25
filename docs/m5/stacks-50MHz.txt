@@ -1,0 +1,43 @@
+INFO BX71 RV32I FreeRTOS V11.2.0 Hz=50000000 tick_hz=200 heap_free=18896
+SWITCH n=16 min=298 avg=298 max=298 cycles
+PS name state switches stack_min_words
+Heartbeat blocked 39 141
+Shell running 2143 281
+HDMI blocked 44 253
+MonteCarlo ready   2123 141
+Line too long
+PS name state switches stack_min_words
+Heartbeat blocked 70 141
+Shell running 5143 281
+HDMI blocked 105 253
+MonteCarlo ready   5123 129
+PS name state switches stack_min_words
+Heartbeat blocked 100 141
+Shell running 8126 281
+HDMI blocked 165 253
+MonteCarlo ready   8106 129
+PS name state switches stack_min_words
+Heartbeat blocked 130 141
+Shell running 11109 281
+HDMI blocked 225 253
+MonteCarlo ready   11089 129
+PS name state switches stack_min_words
+Heartbeat blocked 160 141
+Shell running 14092 281
+HDMI blocked 285 253
+MonteCarlo ready   14072 129
+PS name state switches stack_min_words
+Heartbeat blocked 190 141
+Shell running 17075 281
+HDMI blocked 345 253
+MonteCarlo ready   17055 129
+PS name state switches stack_min_words
+Heartbeat blocked 220 141
+Shell running 20058 281
+HDMI blocked 405 253
+MonteCarlo ready   20038 129
+PS name state switches stack_min_words
+Heartbeat blocked 250 141
+Shell running 23041 281
+HDMI blocked 465 253
+MonteCarlo ready   23021 129

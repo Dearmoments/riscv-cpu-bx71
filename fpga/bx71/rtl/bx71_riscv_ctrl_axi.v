@@ -14,6 +14,8 @@
 //   0x18 GPIO_MODE     (RO) : Live RISC-V GPIO->MODE
 //   0x1C CYCLE_CNT     (RO) : RISC-V clock cycles elapsed while cpu_run==1
 //   0x20 RISCV_PC      (RO) : Live RISC-V IF PC
+//   0x2C CLOCK_HZ      (RO) : PL clock frequency in Hz, zero on legacy designs
+//   0x28 UART_RX       (R/W): read bit0=busy; write bits7:0=push byte when ready
 //   0x24 GPIO_IN_OVRD  (R/W): PS-controlled input vector fed to GPIO[31:4]
 // =============================================================================
 module bx71_riscv_ctrl_axi (
@@ -55,6 +57,9 @@ module bx71_riscv_ctrl_axi (
   input  wire        fpga_key0_n,
   input  wire        uart_tx_byte_valid,
   input  wire [7:0]  uart_tx_byte,
+  output wire        rx_push,
+  output reg  [7:0]  rx_byte,
+  input  wire        rx_full,
   input  wire [31:0] dbg_gpio_odr,
   input  wire [31:0] dbg_gpio_mode,
   input  wire [31:0] dbg_pc,
@@ -76,6 +81,8 @@ module bx71_riscv_ctrl_axi (
   reg  [11:0] aw_addr_reg;
   reg         w_latched;
   reg  [31:0] w_data_reg;
+  reg         w_strb0_reg;
+  reg         rx_pending;
 
   assign S_AXI_AWREADY = (~aw_latched) & (~S_AXI_BVALID);
   assign S_AXI_WREADY  = (~w_latched)  & (~S_AXI_BVALID);
@@ -87,6 +94,7 @@ module bx71_riscv_ctrl_axi (
   wire wr_exec = (aw_latched | aw_fire) & (w_latched | w_fire) & (~S_AXI_BVALID);
   wire [11:0] wr_addr = aw_latched ? aw_addr_reg : S_AXI_AWADDR;
   wire [31:0] wr_data = w_latched  ? w_data_reg  : S_AXI_WDATA;
+  wire        wr_low = w_latched ? w_strb0_reg : S_AXI_WSTRB[0];
   wire        wr_clr_pulse = wr_exec & (wr_addr[5:2] == 4'h0) & wr_data[1];
 
   // AXI4-Lite Read handshake
@@ -95,6 +103,22 @@ module bx71_riscv_ctrl_axi (
   wire fifo_pop = ar_fire & (S_AXI_ARADDR[5:2] == 4'h2) & (~fifo_empty);
   wire fifo_psh = cpu_run & uart_tx_byte_valid & (~fifo_full);
 
+  // A pin byte may fill the last FIFO slot between the PS status
+  // read and data write. Hold the PS byte until the FIFO accepts it.
+  assign rx_push = cpu_run && rx_pending && !rx_full;
+  always @(posedge S_AXI_ACLK) begin
+    if (!S_AXI_ARESETN || !cpu_run || wr_clr_pulse) begin
+      rx_pending <= 1'b0;
+      rx_byte <= 8'd0;
+    end else begin
+      if (rx_push) rx_pending <= 1'b0;
+      if (wr_exec && wr_addr[5:2] == 4'hA && wr_low && !rx_pending) begin
+        rx_pending <= 1'b1;
+        rx_byte <= wr_data[7:0];
+      end
+    end
+  end
+
   // Write channel & Control registers
   always @(posedge S_AXI_ACLK) begin
     if (!S_AXI_ARESETN) begin
@@ -102,6 +126,7 @@ module bx71_riscv_ctrl_axi (
       aw_addr_reg  <= 12'd0;
       w_latched    <= 1'b0;
       w_data_reg   <= 32'd0;
+      w_strb0_reg  <= 1'b0;
       S_AXI_BVALID <= 1'b0;
       cpu_run      <= 1'b0;
       ps_gpio_in   <= 32'd0;
@@ -123,6 +148,7 @@ module bx71_riscv_ctrl_axi (
         if (w_fire) begin
           w_latched  <= 1'b1;
           w_data_reg <= S_AXI_WDATA;
+          w_strb0_reg <= S_AXI_WSTRB[0];
         end
         if (S_AXI_BVALID && S_AXI_BREADY) begin
           S_AXI_BVALID <= 1'b0;
@@ -182,6 +208,8 @@ module bx71_riscv_ctrl_axi (
           4'h7: S_AXI_RDATA <= cycle_cnt;
           4'h8: S_AXI_RDATA <= dbg_pc;
           4'h9: S_AXI_RDATA <= ps_gpio_in;
+          4'hB: S_AXI_RDATA <= 32'd50000000;
+          4'hA: S_AXI_RDATA <= {31'd0, rx_full || rx_pending || !cpu_run};
           default: S_AXI_RDATA <= 32'h0000_0000;
         endcase
       end else if (S_AXI_RVALID && S_AXI_RREADY) begin

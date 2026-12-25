@@ -1,14 +1,14 @@
 // =============================================================================
-// BX71 Xilinx 7-Series 64KB True Dual-Port RAM with Zynq PS Hot-Loader MUX
+// BX71 Xilinx 7-Series 128KB True Dual-Port RAM with Zynq PS Hot-Loader MUX
 // Replaces Altera altsyncram (ram.v) + avl_dual_port_ram.sv
-//   - 16,384 x 32-bit = 64 KB (16 x RAMB36E1 on XC7Z010)
+//   - 32,768 x 32-bit = 128 KB (32 x RAMB36E1 on XC7Z010)
 //   - 1-cycle read latency (matches Altera outdata_reg="UNREGISTERED")
 //   - 4-bit byte-write enable, Write-First mode
 //   - When ps_mem_sel == 1 (RISC-V held in reset), Port A connects to Zynq PS
-//     AXI BRAM Controller (0x4000_0000 .. 0x4000_FFFF) for 0.1s binary reload!
+//     AXI BRAM Controller (0x4000_0000 .. 0x4001_FFFF) for 0.1s binary reload!
 // =============================================================================
 module bx71_avl_dual_port_ram #(
-  parameter int    DEPTH     = 16384,          // 16384 words = 64 KB
+  parameter int    DEPTH     = 32768,          // 32768 words = 128 KB
   parameter string INIT_FILE = "bin_init.mem"
 )(
   input  logic        clk,
@@ -21,12 +21,12 @@ module bx71_avl_dual_port_ram #(
   input  logic        ps_mem_sel,
   input  logic        ps_bram_en,
   input  logic [3:0]  ps_bram_we,
-  input  logic [15:0] ps_bram_addr,
+  input  logic [16:0] ps_bram_addr,
   input  logic [31:0] ps_bram_din,
   output logic [31:0] ps_bram_dout
 );
 
-  localparam int ADDR_W = $clog2(DEPTH); // 14 for 16384 words
+  localparam int ADDR_W = $clog2(DEPTH); // 15 for 32768 words
 
   // Port A mux between Zynq PS AXI BRAM Controller and RISC-V Data Bus
   logic              porta_en;
@@ -121,7 +121,7 @@ module bx71_avl_dual_port_ram #(
   assign avl_s0.request_ready = ~ps_mem_sel;
   assign avl_s1.request_ready = ~ps_mem_sel;
 
-  always @(posedge clk or negedge rest) begin
+  always @(posedge clk) begin
     if (!rest) begin
       avl_s0.read_data_valid <= 1'b0;
       avl_s1.read_data_valid <= 1'b0;

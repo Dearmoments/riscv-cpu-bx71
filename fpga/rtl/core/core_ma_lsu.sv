@@ -33,7 +33,7 @@ assign data_len  =  {3{(mem_op_type==`MEM_OP_B)||(mem_op_type==`MEM_OP_BU)}}&3'd
                     {3{(mem_op_type==`MEM_OP_H)||(mem_op_type==`MEM_OP_HU)}}&3'd2|
                     {3{mem_op_type==`MEM_OP_W}}&3'd4;
 assign lsu_cmd_send_done = mem_op_cmd_send_done;
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     mw_generate_addr_data_mem_read<=1'd0;
   end

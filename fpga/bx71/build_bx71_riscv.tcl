@@ -7,6 +7,10 @@ set rtl_dir    "$repo_dir/fpga/rtl"
 set bx71_dir   "$repo_dir/fpga/bx71"
 set proj_dir   "$bx71_dir/vivado_proj"
 set out_dir    "$bx71_dir/out"
+if {[info exists ::env(BX71_WORK)]} {
+    set proj_dir "$::env(BX71_WORK)/proj"
+    set out_dir "$::env(BX71_WORK)/out"
+}
 file mkdir $out_dir
 
 create_project bx71_riscv_soc $proj_dir -part xc7z010clg400-1 -force
@@ -47,11 +51,11 @@ set_property -dict [list \
     CONFIG.PCW_GPIO_MIO_GPIO_IO {MIO} \
     CONFIG.PCW_USE_M_AXI_GP0 {1} \
     CONFIG.PCW_EN_CLK0_PORT {1} \
-    CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {20} \
+    CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {50} \
     CONFIG.PCW_EN_RST0_PORT {1} \
 ] $ps7
 
-set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_ps7_20M]
+set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset:5.0 rst_ps7_50M]
 set axi_ic [create_bd_cell -type ip -vlnv xilinx.com:ip:axi_interconnect:2.1 axi_ic_0]
 set_property -dict [list CONFIG.NUM_MI {2} CONFIG.NUM_SI {1}] $axi_ic
 
@@ -76,7 +80,7 @@ set_property -dict [list \
     CONFIG.PROTOCOL {AXI4LITE} \
     CONFIG.ADDR_WIDTH {32} \
     CONFIG.DATA_WIDTH {32} \
-    CONFIG.FREQ_HZ {20000000} \
+    CONFIG.FREQ_HZ {50000000} \
 ] $m01_port
 
 # External clock & reset ports
@@ -87,7 +91,7 @@ set rst_port [create_bd_port -dir O -type rst SYS_RSTN_0]
 # Connections
 connect_bd_net [get_bd_pins processing_system7_0/FCLK_CLK0] \
     [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] \
-    [get_bd_pins rst_ps7_20M/slowest_sync_clk] \
+    [get_bd_pins rst_ps7_50M/slowest_sync_clk] \
     [get_bd_pins axi_ic_0/ACLK] \
     [get_bd_pins axi_ic_0/S00_ACLK] \
     [get_bd_pins axi_ic_0/M00_ACLK] \
@@ -96,12 +100,12 @@ connect_bd_net [get_bd_pins processing_system7_0/FCLK_CLK0] \
     $clk_port
 
 connect_bd_net [get_bd_pins processing_system7_0/FCLK_RESET0_N] \
-    [get_bd_pins rst_ps7_20M/ext_reset_in]
+    [get_bd_pins rst_ps7_50M/ext_reset_in]
 
-connect_bd_net [get_bd_pins rst_ps7_20M/interconnect_aresetn] \
+connect_bd_net [get_bd_pins rst_ps7_50M/interconnect_aresetn] \
     [get_bd_pins axi_ic_0/ARESETN]
 
-connect_bd_net [get_bd_pins rst_ps7_20M/peripheral_aresetn] \
+connect_bd_net [get_bd_pins rst_ps7_50M/peripheral_aresetn] \
     [get_bd_pins axi_ic_0/S00_ARESETN] \
     [get_bd_pins axi_ic_0/M00_ARESETN] \
     [get_bd_pins axi_ic_0/M01_ARESETN] \
@@ -112,8 +116,8 @@ connect_bd_intf_net [get_bd_intf_pins processing_system7_0/M_AXI_GP0] [get_bd_in
 connect_bd_intf_net [get_bd_intf_pins axi_ic_0/M00_AXI] [get_bd_intf_pins axi_bram_ctrl_0/S_AXI]
 connect_bd_intf_net [get_bd_intf_pins axi_ic_0/M01_AXI] $m01_port
 
-# Assign addresses: 64 KB BRAM @ 0x4000_0000, 4 KB Control/Debug @ 0x43C0_0000
-assign_bd_address -offset 0x40000000 -range 0x00010000 -target_address_space [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs axi_bram_ctrl_0/S_AXI/Mem0]
+# Assign addresses: 128 KB BRAM @ 0x4000_0000, 4 KB Control/Debug @ 0x43C0_0000
+assign_bd_address -offset 0x40000000 -range 0x00020000 -target_address_space [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs axi_bram_ctrl_0/S_AXI/Mem0]
 assign_bd_address -offset 0x43C00000 -range 0x00001000 -target_address_space [get_bd_addr_spaces processing_system7_0/Data] [get_bd_addr_segs M01_AXI_0/Reg]
 
 validate_bd_design
@@ -161,10 +165,13 @@ set sv_files [list \
     "$rtl_dir/core/core_ma_lsu.sv" \
     "$rtl_dir/core/core_ma.sv" \
     "$rtl_dir/core/core_wb.sv" \
+    "$rtl_dir/core/core_csr.sv" \
     "$rtl_dir/core/core.sv" \
     "$rtl_dir/peripheral/gpio.sv" \
     "$rtl_dir/peripheral/uart.sv" \
     "$bx71_dir/rtl/bx71_avl_dual_port_ram.sv" \
+    "$bx71_dir/rtl/bx71_clint.sv" \
+    "$bx71_dir/rtl/hdmi_text_console.sv" \
     "$bx71_dir/rtl/bx71_riscv_subsys.sv" \
 ]
 
@@ -172,10 +179,11 @@ add_files -norecurse $sv_files
 add_files -norecurse [list \
     "$bx71_dir/rtl/bx71_riscv_ctrl_axi.v" \
     "$bx71_dir/rtl/bx71_riscv_top.v" \
-    "$bx71_dir/mem/bin_init.mem" \
+    "$bx71_dir/mem/hdmi_font.mem" \
 ]
 add_files -fileset constrs_1 -norecurse "$bx71_dir/xdc/bx71_riscv.xdc"
 
+add_files -fileset constrs_1 -norecurse "$bx71_dir/xdc/hdmi.xdc"
 set_property include_dirs [list "$rtl_dir/core" "$rtl_dir/bus" "$rtl_dir/define" "$rtl_dir/config"] [current_fileset]
 set_property top bx71_riscv_top [current_fileset]
 update_compile_order -fileset sources_1
@@ -183,12 +191,13 @@ update_compile_order -fileset sources_1
 # ------------------------------------------------------------------------------
 # 3. Synthesize, Implement, Write Bitstream & Export XSA
 # ------------------------------------------------------------------------------
-launch_runs synth_1 -jobs 8
+launch_runs synth_1 -jobs 4
 wait_on_run synth_1
 if {[get_property PROGRESS [get_runs synth_1]] != "100%"} {
     error "Synthesis failed!"
 }
 
+set_property strategy Performance_Explore [get_runs impl_1]
 launch_runs impl_1 -to_step write_bitstream -jobs 8
 wait_on_run impl_1
 if {[get_property PROGRESS [get_runs impl_1]] != "100%"} {
@@ -201,4 +210,11 @@ file copy -force "$proj_dir/bx71_riscv_soc.runs/impl_1/bx71_riscv_top.bit" "$out
 open_run impl_1
 report_utilization -file "$out_dir/utilization.rpt"
 report_timing_summary -file "$out_dir/timing.rpt"
+report_drc -file "$out_dir/drc.rpt"
+report_clock_interaction -file "$out_dir/clocks.rpt"
+foreach corner {max min} {
+    if {[get_property SLACK [get_timing_paths -delay_type $corner -max_paths 1]] < 0} {
+        error "Timing failed ($corner). Check timing.rpt before programming."
+    }
+}
 puts "=== BX71 RISC-V SOC BUILD COMPLETE ==="

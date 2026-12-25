@@ -1,8 +1,8 @@
 `timescale 1ns / 1ps
 // =============================================================================
 // BX71 (XC7Z010-1CLG400) Top-Level: Zynq PS7 + RV32I 5-Stage Pipelined CPU SoC
-//   - Single 20 MHz PL clock from Zynq FCLK_CLK0 (zero CDC!)
-//   - 0x4000_0000 .. 0x4000_FFFF : 64 KB RV32I RAM (PS R/W when cpu_run==0)
+//   - 50 MHz CPU + AXI via FCLK0. Independent video domain from U18.
+//   - 0x4000_0000 .. 0x4001_FFFF : 128 KB RV32I RAM (PS R/W when cpu_run==0)
 //   - 0x43C0_0000 .. 0x43C0_0FFF : Control, Debug & 1024B UART TX Capture FIFO
 // =============================================================================
 module bx71_riscv_top (
@@ -30,18 +30,21 @@ module bx71_riscv_top (
   inout  wire        FIXED_IO_ps_srstb,
 
   // BX71 Board Peripherals (Bank 34, fixed 3.3V)
+  input  wire        clk50,
+  output wire [3:0]  hdmi_p, hdmi_n,
+  input  wire        RISCV_UART_RX,
   output wire        FPGA_LED0,      // D9 Green (T10)
   input  wire        FPGA_KEY0,      // S3 Button (T19, active-low)
   output wire        RISCV_UART_TX,  // GPIO1_0 (P15)
   inout  wire [3:0]  RISCV_GPIO      // GPIO1_1..4 (P14, N17, P16, R18)
 );
 
-  // Clock & Reset from Zynq PS7 BD (20 MHz)
+  // Clock & Reset from Zynq PS7 BD (50 MHz)
   wire        sys_clk;
   wire [0:0]  sys_rst_n;
 
-  // AXI BRAM Controller Port A -> 64 KB RV32I RAM
-  wire [15:0] ps_bram_addr;
+  // AXI BRAM Controller Port A -> 128 KB RV32I RAM
+  wire [16:0] ps_bram_addr;
   wire        ps_bram_clk;
   wire [31:0] ps_bram_din;
   wire [31:0] ps_bram_dout;
@@ -82,8 +85,10 @@ module bx71_riscv_top (
   wire [31:0] dbg_pc;
   wire [31:0] uart_tx_total;
 
-  // Green LED D9: indicates RISC-V running + toggles on GPIO[0] or UART print bursts
-  assign FPGA_LED0 = cpu_run ? (dbg_gpio_odr[0] ^ uart_tx_total[4]) : 1'b0;
+  wire rx_push, rx_full;
+  wire [7:0] rx_byte;
+  // D9 follows GPIO bit 0, independent of the volume of serial traffic.
+  assign FPGA_LED0 = cpu_run & dbg_gpio_odr[0];
 
   bx71_riscv_bd u_bd (
     .DDR_addr               (DDR_addr),
@@ -165,6 +170,9 @@ module bx71_riscv_top (
     .cpu_run            (cpu_run),
     .ps_gpio_in         (ps_gpio_in),
     .fpga_key0_n        (FPGA_KEY0),
+    .rx_byte            (rx_byte),
+    .rx_push            (rx_push),
+    .rx_full            (rx_full),
     .uart_tx_byte_valid (uart_tx_byte_valid),
     .uart_tx_byte       (uart_tx_byte),
     .dbg_gpio_odr       (dbg_gpio_odr),
@@ -174,7 +182,7 @@ module bx71_riscv_top (
   );
 
   bx71_riscv_subsys #(
-    .RAM_INIT_FILE ("bin_init.mem")
+    .RAM_INIT_FILE ("none")  // AXI loads firmware while CPU reset is asserted
   ) u_riscv (
     .clk                (sys_clk),
     .cpu_rst_n          (cpu_rst_n),
@@ -184,7 +192,14 @@ module bx71_riscv_top (
     .ps_bram_addr       (ps_bram_addr),
     .ps_bram_din        (ps_bram_din),
     .ps_bram_dout       (ps_bram_dout),
+    .clk50              (clk50),
+    .hdmi_p             (hdmi_p),
+    .hdmi_n             (hdmi_n),
+    .uart_rx_pin        (RISCV_UART_RX),
     .uart_tx_pin        (RISCV_UART_TX),
+    .rx_byte            (rx_byte),
+    .rx_push            (rx_push),
+    .rx_full            (rx_full),
     .uart_tx_byte_valid (uart_tx_byte_valid),
     .uart_tx_byte       (uart_tx_byte),
     .gpio_ext_io        (RISCV_GPIO),

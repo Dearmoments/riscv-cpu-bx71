@@ -55,15 +55,10 @@ module core_ex(
   input  logic[11:0] mw_csr,
   input  logic       mw_csr_write,
   input  logic[31:0] mw_csr_data,
-  /*异常/中断接口*/
-  input  logic       exception_valid,
-  input  logic       exception_ready,
-  input  logic[31:0] exception_cause,/*异常/中断原因,最高位表示当前异常是狭义上的异常还是中断*/
-  input  logic[31:0] exception_csr_mtvec,
-  /*输出到csr module*/
-  output logic[31:0] pc,
-  output logic[31:0] next_pc,
-  output logic[31:0] istr,
+  input  logic       de_ecall, de_ebreak, de_wfi, de_mret,
+  input  logic       timer_irq, wake,
+  output logic       trap, mret,
+  output logic[31:0] trap_pc, trap_cause,
   /*取指/译码级，跳转、冲刷流水控制*/
   output logic       jump_en,
   output logic[31:0] jump_addr,
@@ -159,18 +154,24 @@ assign alu_in2_sel=de_alu_in_2_sel;
 assign alu_op                = de_alu_op;
 assign alu_op_valid          = de_valid;
 assign pc_add                = de_pc+(de_istr_width?3'd4:3'd2);
-assign de_ready              = alu_op_ready&&em_ready;
-assign jump_addr             = alu_out;
-assign flush_en              = jump_en;
-/* CODEDOC: jump_addr intentionally reuses the ALU output.  Branch/JAL/JALR
- * target calculation is therefore kept in the same operand-selection network
- * as ordinary arithmetic, which makes PC redirection and bypassing share one
- * data path.
- */
+// Resolve system instructions only at an accepted EX boundary. Older
+// memory commands continue to completion, younger ones are flushed. A WFI
+// that has slept resumes after the instruction even when MIE is clear.
+logic branch_taken, accept, issue;
+assign de_ready   = alu_op_ready && em_ready && !(de_valid && de_wfi && !wake);
+assign accept     = de_valid && de_ready;
+assign trap       = accept && (timer_irq || de_ecall || de_ebreak);
+assign trap_cause = timer_irq ? 32'h8000_0007 : de_ebreak ? 32'd3 : 32'd11;
+assign trap_pc    = de_wfi ? pc_add : de_pc;
+assign mret       = accept && de_mret && !timer_irq;
+assign issue      = accept && !trap && !mret;
+assign jump_addr  = {alu_out[31:1],1'b0};
+assign jump_en    = (accept && branch_taken) || trap || mret;
+assign flush_en   = jump_en;
 /*************************************************************
 更新em寄存器
 *************************************************************/
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     em_valid             <= 'd0;
     em_start_handle      <= 'd0;
@@ -185,18 +186,18 @@ always @(posedge clk or negedge rest) begin
     em_csr_write         <= 'd0;
   end
   else begin
-    if(!em_valid||em_ready) begin
-      em_valid             <= de_valid&&alu_op_ready;
+    if(em_ready) begin
+      em_valid             <= issue;
       em_start_handle      <= 1'd1;
       em_reg_data_mem_addr <= reg_data_mem_addr;
       em_csr_data_mem_data <= csr_data_mem_data;
-      em_mem_read          <= de_mem_read;
-      em_mem_write         <= de_mem_write;
+      em_mem_read          <= issue && de_mem_read;
+      em_mem_write         <= issue && de_mem_write;
       em_mem_op_type       <= de_mem_op;
       em_rd                <= de_rd;
-      em_reg_write         <= de_reg_write;
+      em_reg_write         <= issue && de_reg_write;
       em_csr               <= de_csr;
-      em_csr_write         <= de_csr_write;
+      em_csr_write         <= issue && de_csr_write;
     end
     else begin
       em_start_handle<=1'd0;
@@ -254,7 +255,7 @@ core_ex_br core_ex_br_inst0(
   .de_br_jump             (de_jump                ),
   .rs1_data               (rs1_value              ),
   .rs2_data               (rs2_value              ),
-  .jump                   (jump_en                )
+  .jump                   (branch_taken           )
 );
 
 /*多路复用器*/

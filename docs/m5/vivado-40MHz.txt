@@ -1,0 +1,33 @@
+BX71 XC7Z010 / Vivado 2024.2 / 2026-12-25 / M2-M5 40MHz
+Selected unmodified lines from routed timing and utilization reports
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+      7.014        0.000                      0                11679        0.014        0.000                      0                11679        5.845        0.000                       0                  3651
+All user specified timing constraints are met.
+  fast_raw  {0.000 4.000}        8.000           125.000
+  pix_raw   {0.000 20.000}       40.000          25.000
+clk_fpga_0  {0.000 12.500}       25.000          40.000
+  Source:                 u_riscv/u_ram/u_tdpram/xpm_memory_base_inst/gen_wr_b.gen_byte_narrow.for_mem_cols[1].mem_reg_2_0_2/CLKARDCLK
+  Destination:            u_riscv/u_core/core_if_inst0/pc_reg[20]/CE
+  Path Group:             clk_fpga_0
+  Requirement:            25.000ns  (clk_fpga_0 rise@25.000ns - clk_fpga_0 rise@0.000ns)
+  Data Path Delay:        17.116ns  (logic 5.217ns (30.479%)  route 11.899ns (69.521%))
+  Logic Levels:           16  (CARRY4=3 LUT2=2 LUT3=1 LUT4=1 LUT5=3 LUT6=6)
+| Slice LUTs                 | 4381 |     0 |          0 |     17600 | 24.89 |
+| Slice Registers            | 3175 |     0 |          0 |     35200 |  9.02 |
+| Slice Registers                            | 3175 |     0 |          0 |     35200 |  9.02 |
+| Block RAM Tile    | 34.5 |     0 |          0 |        60 | 57.50 |
+| DSPs      |    0 |     0 |          0 |        80 |  0.00 |
+
+DRC summary
+             Checks found: 56
+| CHECK-3   | Warning  | Report rule limit reached  | 1      |
+| PDRC-132  | Warning  | SLICE_PairEqSame_A6A5_WARN | 1      |
+| PDRC-134  | Warning  | SLICE_PairEqSame_B6B5_WARN | 1      |
+| PDRC-136  | Warning  | SLICE_PairEqSame_C6C5_WARN | 11     |
+| PDRC-138  | Warning  | SLICE_PairEqSame_D6D5_WARN | 10     |
+| PDRC-140  | Warning  | SLICE_PairEqSame_A6A5_WARN | 1      |
+| PDRC-144  | Warning  | SLICE_PairEqSame_C6C5_WARN | 5      |
+| PDRC-146  | Warning  | SLICE_PairEqSame_D6D5_WARN | 6      |
+| REQP-1839 | Warning  | RAMB36 async control check | 20     |
+BX71 CLOCK: 200394381 cycles, 5007204 us, 40.021 MHz (read spans 754 and 11251 us)

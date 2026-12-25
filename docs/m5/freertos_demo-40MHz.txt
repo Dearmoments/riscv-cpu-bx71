@@ -1,0 +1,46 @@
+FreeRTOS V11.2.0
+SWITCH n=16 min=298 avg=298 max=298 cycles
+BX71>
+[RTOS] ticks=2 led=1 frames=1 jobs=7 pi_micro=0
+BX71> ps
+PS name state switches stack_min_words
+Heartbeat blocked 19 141
+Shell running 201 289
+HDMI blocked 5 253
+MonteCarlo ready   182 141
+BX71>
+[RTOS] ticks=202 led=3 frames=5 jobs=1808 pi_micro=3155273
+BX71> led on
+LED ON gpio=1
+BX71>
+[RTOS] ticks=402 led=5 frames=9 jobs=3628 pi_micro=3128906
+BX71> led off
+LED OFF gpio=0
+BX71>
+[RTOS] ticks=602 led=7 frames=13 jobs=5448 pi_micro=3136230
+BX71> clear
+HDMI CLEARED (next command resumes)
+BX71>
+[RTOS] ticks=802 led=9 frames=16 jobs=7261 pi_micro=3153076
+BX71> info
+INFO BX71 RV32I FreeRTOS V11.2.0 Hz=40000000 tick_hz=200 heap_free=18896
+SWITCH n=16 min=298 avg=298 max=298 cycles
+BX71>
+[RTOS] ticks=1002 led=11 frames=17 jobs=9060 pi_micro=3144042
+BX71> led auto
+LED AUTO gpio=0
+BX71>
+[RTOS] ticks=1202 led=13 frames=21 jobs=10880 pi_micro=3104980
+BX71>
+[RTOS] ticks=1402 led=15 frames=25 jobs=12700 pi_micro=3136230
+BX71>
+[RTOS] ticks=1602 led=17 frames=29 jobs=14521 pi_micro=3127685
+BX71>
+[RTOS] ticks=1802 led=19 frames=33 jobs=16341 pi_micro=3128417
+BX71>
+[RTOS] ticks=2002 led=21 frames=37 jobs=18161 pi_micro=3123535
+BX71>
+[RTOS] ticks=2202 led=23 frames=41 jobs=19974 pi_micro=3168457
+BX71>
+[RTOS] ticks=2402 led=25 frames=45 jobs=21795 pi_micro=3155517
+BX71>

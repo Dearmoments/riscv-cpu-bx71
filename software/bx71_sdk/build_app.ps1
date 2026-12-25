@@ -1,7 +1,10 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$AppDir,
-    [string]$OutName = "app"
+    [string]$OutName = "app",
+    [string]$OutputDir,
+    [switch]$Sim,
+    [int]$CpuHz = 50000000
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,13 +27,18 @@ $ResolvedApp = (Resolve-Path $AppDir).Path
 $MainC = Join-Path $ResolvedApp "main.c"
 if (-not (Test-Path $MainC)) { throw "main.c not found in $ResolvedApp" }
 
-$OutElf = Join-Path $ResolvedApp "$OutName.elf"
-$OutBin = Join-Path $ResolvedApp "$OutName.bin"
-$OutDis = Join-Path $ResolvedApp "$OutName.dis"
-$OutMem = Join-Path $ResolvedApp "$OutName.mem"
+if (!$OutputDir) { $OutputDir = $ResolvedApp }
+$OutputDir = (New-Item -ItemType Directory -Force -Path $OutputDir).FullName
+$OutElf = Join-Path $OutputDir "$OutName.elf"
+$OutBin = Join-Path $OutputDir "$OutName.bin"
+$OutDis = Join-Path $OutputDir "$OutName.dis"
+$OutMem = Join-Path $OutputDir "$OutName.mem"
 
 $Flags = @(
-    "-march=rv32i_zicsr",
+    "-march=rv32i_zicsr_zifencei",
+    "-msmall-data-limit=0",
+    "-mno-relax",
+    "-DBX71_CPU_HZ=${CpuHz}u",
     "-mabi=ilp32",
     "-O2",
     "-ffreestanding",
@@ -45,8 +53,20 @@ $Flags = @(
     "-Wl,--gc-sections"
 )
 
+if ($Sim) { $Flags += "-DBX71_SIM" }
+$Sources = @("$SdkDir\start.S") + @(Get-ChildItem -LiteralPath $ResolvedApp -File |
+    Where-Object { $_.Extension -in '.c', '.S' } | Sort-Object Name | ForEach-Object FullName)
+if (Test-Path "$ResolvedApp\FreeRTOSConfig.h") {
+    $Kernel = "$RepoDir\software\freertos"
+    $Port = "$Kernel\portable\GCC\RISC-V"
+    $Flags += @("-I$ResolvedApp", "-I$Kernel\include", "-I$Port",
+                "-I$Port\chip_specific_extensions\RISCV_MTIME_CLINT_no_extensions")
+    $Sources += @("$Kernel\tasks.c", "$Kernel\queue.c", "$Kernel\list.c", "$Kernel\timers.c",
+                  "$Kernel\portable\MemMang\heap_4.c", "$Port\port.c", "$Port\portASM.S")
+}
+
 Write-Output "=== Building $OutName from $ResolvedApp ==="
-& $Gcc @Flags "$SdkDir\start.S" $MainC -lgcc -o $OutElf
+& $Gcc @Flags @Sources -lgcc -o $OutElf
 if ($LASTEXITCODE -ne 0) { throw "GCC failed with exit code $LASTEXITCODE" }
 
 & $ObjCopy -O binary -S $OutElf $OutBin
@@ -56,12 +76,12 @@ if ($LASTEXITCODE -ne 0) { throw "objcopy failed with exit code $LASTEXITCODE" }
 if ($LASTEXITCODE -ne 0) { throw "objdump failed with exit code $LASTEXITCODE" }
 
 $BinSize = (Get-Item $OutBin).Length
-if ($BinSize -gt 65536) {
-    throw "Binary size $BinSize bytes exceeds 64 KB BRAM (65536 bytes)!"
+if ($BinSize -gt 131072) {
+    throw "Binary size $BinSize bytes exceeds 128 KB BRAM (131072 bytes)!"
 }
 
 & $Size $OutElf
-& $Python "$SdkDir\bin2mem.py" $OutBin $OutMem 16384
+& $Python "$SdkDir\bin2mem.py" $OutBin $OutMem 32768
 if ($LASTEXITCODE -ne 0) { throw "bin2mem.py failed with exit code $LASTEXITCODE" }
 
 Write-Output "Build OK: $OutBin ($BinSize bytes)"

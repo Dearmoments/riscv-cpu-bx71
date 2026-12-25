@@ -6,7 +6,8 @@ module core_if #(
   /*主机接口,访问总线*/
   i_avl_bus.master      avl_m0,
   /*跳转，冲刷控制*/
-  input   logic[31:0]   csr_mepc,
+  input   logic[31:0]   csr_mepc, csr_mtvec,
+  input   logic         trap, mret,
   input   logic[31:0]   jump_addr,
   input   logic         jump_en,
   input   logic         flush_en,
@@ -40,7 +41,6 @@ localparam  PREFETCHED_NUM = 2,             /*预取多少个内存单元(至少
                 fd_jump
               }
             );
-`define     ISTR_MRET       (32'h30200073)  /*mret指令*/
 genvar      i;
 reg [31:0]  pc;
 wire        pc_en;
@@ -49,7 +49,6 @@ logic[31:0] next_pc;
 logic[2:0]  next_pc_sel;
 wire[2:0]   pc_offset;
 wire        istr_valid;                     /*指令有效,表示已经取到了当前pc对应的指令*/
-wire        istr_is_mret;
 logic       if_stop;
 
 /**shift fifo的端口****/
@@ -104,7 +103,8 @@ assign wait_fifo_write                    = avl_m0.read&&avl_m0.request_ready;
 assign wait_fifo_write_data               = {1'd1,1'd0,avl_m0.address[31:2]};
 assign wait_fifo_read                     = avl_m0.read_data_valid;
 /*地址生成*/
-assign generate_addr_next_pc              = next_pc;
+// Sequential speculation only. Redirects use the registered PC next cycle.
+assign generate_addr_next_pc              = pc + 32'd4;
 assign generate_addr_pc                   = pc;
 assign generate_addr_pc_read_data_request = generate_istr_pc_read_data_request;
 generate
@@ -132,7 +132,7 @@ assign generate_istr_pc=pc;
 /*指令fifo*/
 assign istr_fifo_flush          = flush_en;
 assign istr_fifo_write          = istr_valid&&!flush_en;
-assign istr_fifo_write_data     = {generate_istr_istr,pc,bp_jump_en||istr_is_mret};
+assign istr_fifo_write_data     = {generate_istr_istr,pc,bp_jump_en};
 assign istr_fifo_read           = fd_ready;
 
 /*从fifo中读出指令给到下一级*/  
@@ -144,7 +144,6 @@ assign istr_valid                         = generate_istr_istr_valid&&!if_stop;
 assign avl_m0.read                        = generate_addr_read;
 assign avl_m0.address                     = generate_addr_read_addr;
 assign pc_offset                          = (generate_istr_istr[1:0]==2'd3)?3'd4:3'd2;
-assign istr_is_mret                       = istr_valid&&(generate_istr_istr==`ISTR_MRET);
 assign avl_m0.write                       = 1'd0;
 assign avl_m0.write_data                  = 32'd0;
 assign avl_m0.byte_en                     = 4'hf;
@@ -157,16 +156,16 @@ assign if_stop                            = ctr_stop||istr_fifo_full;
 
 /*计算next_pc_sel*/
 /* CODEDOC: PC selection priority is intentional: EX jump/flush wins first,
- * then predicted or mret redirection, then ordinary sequential advance.  This
+ * then predicted redirection, then ordinary sequential advance.  This
  * keeps stale prefetched data from advancing the visible pipeline after EX has
  * already decided to redirect control flow.
  */
 always @(*) begin
   if(jump_en) begin
-    next_pc_sel = 3'd2;
+    next_pc_sel = trap ? 3'd5 : mret ? 3'd1 : 3'd2;
   end
-  else if(bp_jump_en||istr_is_mret) begin
-    next_pc_sel = bp_jump_en ? 3'd3 : 3'd1;
+  else if(bp_jump_en) begin
+    next_pc_sel = 3'd3;
   end
   else if(istr_valid) begin
     next_pc_sel = 3'd4;
@@ -179,6 +178,7 @@ end
 always @(*) begin
   case(next_pc_sel)
     3'd0:next_pc=pc;            /*不动*/
+    3'd5:next_pc=csr_mtvec;
     3'd1:next_pc=csr_mepc;      /*异常返回*/
     3'd2:next_pc=jump_addr;     /*跳转到指定的地址,该地址由EX模块提供*/
     3'd3:next_pc=bp_jump_addr;  /*分支跳转,跳转地址由分支预测器提供*/
@@ -188,7 +188,7 @@ always @(*) begin
 end
 assign dbg_pc = pc;
 /*表示当前pc寄存器中的值是否有效(除了复位后的第一个时钟周期外,其余时间全部有效)*/
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     pc_valid<=1'd0;
   end
@@ -197,7 +197,7 @@ always @(posedge clk or negedge rest) begin
   end
 end
 /*获取下一个代取指令的pc值*/
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     pc<=REST_ADDR;
   end

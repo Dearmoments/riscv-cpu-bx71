@@ -1,7 +1,7 @@
 .section .text.start
 .globl _start
 _start:
-    /* Set stack pointer to top of 64 KB BRAM */
+    /* Set stack pointer to top of 128 KB BRAM */
     la   sp, __stack_top
 
     /* Clear .bss: [__bss_start, __bss_end) */

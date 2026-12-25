@@ -1,0 +1,15 @@
+TRAP_SELFTEST: PASS
+00:00:01 timer_accept_cycles=0 handler_cycles=15 work=17087
+00:00:02 timer_accept_cycles=2 handler_cycles=17 work=34083
+00:00:03 timer_accept_cycles=0 handler_cycles=15 work=51078
+00:00:04 timer_accept_cycles=4 handler_cycles=19 work=68073
+00:00:05 timer_accept_cycles=2 handler_cycles=17 work=85069
+00:00:06 timer_accept_cycles=0 handler_cycles=15 work=102064
+00:00:07 timer_accept_cycles=0 handler_cycles=15 work=119058
+00:00:08 timer_accept_cycles=0 handler_cycles=15 work=136051
+00:00:09 timer_accept_cycles=0 handler_cycles=15 work=153045
+00:00:10 timer_accept_cycles=0 handler_cycles=15 work=170039
+00:00:11 timer_accept_cycles=0 handler_cycles=15 work=187032
+00:00:12 timer_accept_cycles=1 handler_cycles=16 work=204026
+00:00:13 timer_accept_cycles=0 handler_cycles=15 work=221020
+00:00:14 timer_accept_cycles=0 handler_cycles=15 work=238013

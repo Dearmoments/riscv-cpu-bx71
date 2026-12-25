@@ -3,6 +3,15 @@
 
 #include <stdint.h>
 
+#ifndef BX71_CPU_HZ
+#define BX71_CPU_HZ 50000000u
+#endif
+#ifdef BX71_SIM
+#define BX71_UART_DIV 1u
+#else
+#define BX71_UART_DIV ((BX71_CPU_HZ + 57600u) / 115200u - 1u)
+#endif
+
 typedef struct {
     volatile uint32_t ODR;
     volatile uint32_t IDR;
@@ -16,8 +25,8 @@ typedef struct {
     volatile uint32_t COUNT;
 } bx71_uart_t;
 
-#define BX71_GPIO_BASE  0x00010000u
-#define BX71_UART_BASE  0x00018000u
+#define BX71_GPIO_BASE  0x00030000u
+#define BX71_UART_BASE  0x00038000u
 
 #define GPIO ((bx71_gpio_t *)BX71_GPIO_BASE)
 #define UART ((bx71_uart_t *)BX71_UART_BASE)
@@ -25,6 +34,12 @@ typedef struct {
 static inline void uart_init(uint32_t div)
 {
     UART->DIV = div;
+}
+
+static inline int uart_getc_nonblock(void)
+{
+    uint32_t v = UART->DR;
+    return (v & 0x80000000u) ? (int)(v & 0xffu) : -1;
 }
 
 static inline void uart_putc(char c)

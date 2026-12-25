@@ -1,0 +1,77 @@
+Vivado 2024.2 xsim / 2026-12-25 / 50 MHz CPU / accelerated firmware
+[SIM UART LINE @ 20150000] === BX71 RV32I SELFTEST ===
+[SIM UART LINE @ 36450000] [PASS] SLTIU sign-ext
+[SIM UART LINE @ 53010000] [PASS] ALU R/I ops
+[SIM UART LINE @ 65450000] [PASS] LUI/AUIPC
+[SIM UART LINE @ 83530000] [PASS] Branches (6)
+[SIM UART LINE @ 95510000] [PASS] JAL/JALR
+[SIM UART LINE @ 117150000] [PASS] LD/ST unaligned
+[SIM UART LINE @ 131030000] [PASS] Hazards/x0
+[SIM UART LINE @ 152950000] RV32I_SELFTEST: PASS (7/7)
+[SIM DONE] Captured 199 UART bytes, PC=0x00000060
+PASS rv32i_selftest
+[SIM UART LINE @ 681950000] Hello world, pi=3.141593
+[SIM UART LINE @ 683270000]
+[SIM UART LINE @ 712990000]     HDMI_TEXT: PASS
+[SIM UART LINE @ 714310000]
+[SIM UART LINE @ 750690000]     [PASS]  SLTIU sign-ext
+[SIM UART LINE @ 786430000]     [PASS]  ALU R/I ops
+[SIM UART LINE @ 817770000]     [PASS]  LUI/AUIPC
+[SIM UART LINE @ 855710000]     [PASS]  Branches (6)
+[SIM UART LINE @ 886270000]     [PASS]  JAL/JALR
+[SIM UART LINE @ 928650000]     [PASS]  LD/ST unaligned
+[SIM UART LINE @ 961750000]     [PASS]  Hazards/x0
+[SIM UART LINE @ 976030000]
+[SIM UART LINE @ 1018130000]     RV32I_SELFTEST: PASS (7/7)
+[SIM DONE] Captured 262 UART bytes, PC=0x00000060
+PASS hdmi_demo
+[SIM UART LINE @ 89250000] TRAP_SELFTEST: PASS
+[SIM UART LINE @ 876650000] 00:00:01 timer_accept_cycles=4 handler_cycles=19 work=14
+[SIM UART LINE @ 1513110000] 00:00:02 timer_accept_cycles=0 handler_cycles=15 work=25
+[SIM UART LINE @ 2150670000] 00:00:03 timer_accept_cycles=2 handler_cycles=17 work=36
+[SIM DONE] Captured 195 UART bytes, PC=0x00000910
+PASS stopwatch
+[SIM UART LINE @ 395290000] FreeRTOS V11.2.0
+[SIM UART LINE @ 1501410000] SWITCH n=4 min=298 avg=298 max=298 cycles
+[SIM UART LINE @ 3407550000] BX71>
+[SIM UART LINE @ 3443470000] [RTOS] ticks=4 led=2 frames=1 jobs=1 pi_micro=0
+[SIM UART LINE @ 3896070000] BX71> ps
+[SIM UART LINE @ 3922370000] PS name state switches stack_min_words
+[SIM UART LINE @ 4060570000] Heartbeat blocked 7 141
+[SIM UART LINE @ 4318150000] Shell running 11 289
+[SIM UART LINE @ 4538790000] HDMI blocked 3 241
+[SIM UART LINE @ 4680910000] MonteCarlo ready   3 145
+[SIM UART LINE @ 4696170000] BX71> led on
+[SIM UART LINE @ 4710310000] LED ON gpio=1
+[SIM UART LINE @ 4726530000] BX71> led off
+[SIM UART LINE @ 4744810000] LED OFF gpio=0
+[SIM UART LINE @ 4761850000] BX71> led auto
+[SIM UART LINE @ 4780890000] LED AUTO gpio=0
+[SIM UART LINE @ 4795470000] BX71> clear
+[SIM UART LINE @ 4870090000] HDMI CLEARED (next command resumes)
+[SIM UART LINE @ 4887930000] BX71> info
+[SIM UART LINE @ 5027890000] INFO BX71 RV32I FreeRTOS V11.2.0 Hz=50000000 tick_hz=2000 heap_free=2512
+[SIM DONE] Captured 490 UART bytes, PC=0x00001e34
+PASS freertos_demo
+[PASS] x2 (csrrw old) = 0x00000000
+[PASS] x3 (csrrsi EX->EX) = 0x0000000a
+[PASS] x4 (csrrci MW->EX) = 0x0000000f
+[PASS] x5 (csrrwi EX->EX) = 0x0000000c
+[PASS] x7 (csrrc after rd=0 csrrs) = 0x0000001f
+[PASS] x8 (csrrs rs1=0 read) = 0x00000019
+[PASS] x9 (csrrw final old) = 0x00000019
+[PASS] mscratch final = 0x00000000
+[PASS] mtvec final = 0x0000000a
+[PASS] mscratch write count = 7 (rs1=x0 suppressed)
+CSR_TEST: PASS
+PASS core_csr
+MACHINE_TRAPS: PASS
+PASS machine_traps
+CLINT PASS: 64-bit carry, deadline, IRQ, latency and rearm
+PASS clint
+UART_BRIDGE PASS (AXI, PS RX injection, pin RX/TX, framing, 128-byte FIFO)
+PASS uart_bridge
+HDMI PASS: 2400 cells, 800x525 frame, 640x480 active, 25 MHz, glyphs, RGB and TMDS
+PASS hdmi
+HDMI IO PASS: PLL, 4 differential pairs, 250 Mb/s DDR, 800 serialized symbols/lane, 32 us line
+PASS hdmi_io

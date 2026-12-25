@@ -23,3 +23,6 @@ set_property PACKAGE_PIN P16 [get_ports {RISCV_GPIO[2]}]
 set_property PACKAGE_PIN R18 [get_ports {RISCV_GPIO[3]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {RISCV_GPIO[*]}]
 set_property PULLDOWN TRUE [get_ports {RISCV_GPIO[*]}]
+
+# Optional external 3.3 V RX on P3/GPIO1_35. Keep idle high without a plug.
+set_property -dict {PACKAGE_PIN U12 IOSTANDARD LVCMOS33 PULLUP TRUE} [get_ports RISCV_UART_RX]

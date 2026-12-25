@@ -71,7 +71,7 @@ assign mem_op_cmd_send_done=  addr_valid[0]&&!addr_valid[1]&&((avl_m0_read||avl_
                               addr_valid[0]&&cmd_send_success[0]&&addr_valid[1]&&((avl_m0_read||avl_m0_write)&&avl_m0_request_ready)||
                               (!addr_valid[0]||cmd_send_success[0])&&(!addr_valid[1]||cmd_send_success[1]);
 
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     cmd_send_success[0]<=1'd0;
     cmd_send_success[1]<=1'd0;

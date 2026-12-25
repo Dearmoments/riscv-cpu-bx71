@@ -54,7 +54,7 @@ generate
     /***************************************************************************
     fifo读写控制
     ***************************************************************************/
-    always @(posedge clk or negedge rest) begin:fifo_rw_block
+    always @(posedge clk) begin:fifo_rw_block
       if(!rest) begin:fifo_rw_rest_block
         int i;
         front<=0;

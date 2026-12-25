@@ -33,7 +33,7 @@ module core_ma(
 logic lsu_ready;
 logic lsu_cmd_send_done;
 
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     mw_valid          <= 1'd0;
     mw_reg_data       <= 32'd0;

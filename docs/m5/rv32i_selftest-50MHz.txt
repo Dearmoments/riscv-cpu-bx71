@@ -1,0 +1,9 @@
+=== BX71 RV32I SELFTEST ===
+[PASS] SLTIU sign-ext
+[PASS] ALU R/I ops
+[PASS] LUI/AUIPC
+[PASS] Branches (6)
+[PASS] JAL/JALR
+[PASS] LD/ST unaligned
+[PASS] Hazards/x0
+RV32I_SELFTEST: PASS (7/7)

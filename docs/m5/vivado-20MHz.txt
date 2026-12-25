@@ -1,0 +1,18 @@
+BX71 XC7Z010 / Vivado 2024.2 / 2026-12-25 / M1
+Selected unmodified lines from routed timing and utilization reports
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints
+     19.374        0.000                      0                 9139        0.038        0.000                      0                 9139       23.750        0.000                       0                  2930
+All user specified timing constraints are met.
+clk_fpga_0  {0.000 25.000}     50.000          20.000
+  Source:                 u_riscv/u_ram/u_tdpram/xpm_memory_base_inst/gen_wr_b.gen_byte_narrow.for_mem_cols[1].mem_reg_2_3/CLKARDCLK
+  Destination:            u_riscv/u_ram/u_tdpram/xpm_memory_base_inst/gen_wr_b.gen_byte_narrow.for_mem_cols[1].mem_reg_0_2/ADDRBWRADDR[4]
+  Path Group:             clk_fpga_0
+  Requirement:            50.000ns  (clk_fpga_0 rise@50.000ns - clk_fpga_0 rise@0.000ns)
+  Data Path Delay:        29.159ns  (logic 9.276ns (31.812%)  route 19.883ns (68.188%))
+  Logic Levels:           32  (CARRY4=13 LUT1=1 LUT2=1 LUT3=1 LUT4=3 LUT5=3 LUT6=10)
+| Slice LUTs                 | 3701 |     0 |          0 |     17600 | 21.03 |
+| Slice Registers            | 2539 |     0 |          0 |     35200 |  7.21 |
+| Slice Registers                            | 2539 |     0 |          0 |     35200 |  7.21 |
+| Block RAM Tile    |   16 |     0 |          0 |        60 | 26.67 |
+| DSPs      |    0 |     0 |          0 |        80 |  0.00 |

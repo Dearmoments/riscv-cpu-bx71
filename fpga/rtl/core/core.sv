@@ -1,4 +1,10 @@
-module core(
+// Hold the active-low reset through at least one rising clock edge. Keep
+// RAM address, byte enables and chip selects on synchronous control paths.
+module core #(
+  parameter bit EXTERNAL_CSR = 1'b0
+)(
+  input  logic       mtip,
+  output logic       dbg_trap_timer,
   input  logic       clk,
   input  logic       rest,
   output logic       csr_read,
@@ -94,6 +100,26 @@ logic       jump_en;
 logic       flush_en;  
 
 logic[31:0] mw_reg_write_data;
+logic de_ecall, de_ebreak, de_wfi, de_mret;
+logic trap, mret, timer_irq, wake;
+logic [31:0] trap_pc, trap_cause, mtvec, mepc, internal_read_data;
+logic id_ready, csr_busy;
+
+// Serialize internal CSR writes through WB so trap entry and MRET always
+// observe committed, masked values. External CSR tests keep full bypass.
+assign csr_busy = !EXTERNAL_CSR && ((de_valid && de_csr_write) ||
+                  (em_valid && em_csr_write) || csr_write);
+assign fd_ready = id_ready && !csr_busy;
+assign dbg_trap_timer = trap && timer_irq;
+
+core_csr u_csr (
+  .clk(clk), .rest(rest), .mtip(EXTERNAL_CSR ? 1'b0 : mtip),
+  .read_addr(csr_read_addr), .read_data(internal_read_data),
+  .write_en(csr_write && !EXTERNAL_CSR), .write_addr(csr_write_addr),
+  .write_data(csr_write_data), .trap(trap), .mret(mret),
+  .trap_pc(trap_pc), .trap_cause(trap_cause), .timer_irq(timer_irq),
+  .wake(wake), .mtvec(mtvec), .mepc(mepc)
+);
 
 
 /* CODEDOC: IF consumes jump/flush feedback from EX and emits a valid/ready
@@ -107,13 +133,16 @@ core_if_inst0(
   .clk                        (clk                          ),
   .rest                       (rest                         ),
   .avl_m0                     (avl_m0_istr                  ),
-  .csr_mepc                   (1'd0                         ),
+  .csr_mepc                   (mepc                         ),
+  .csr_mtvec                  (mtvec                        ),
+  .trap                       (trap                         ),
+  .mret                       (mret                         ),
   .jump_addr                  (jump_addr                    ),
   .jump_en                    (jump_en                      ),
   .flush_en                   (flush_en                     ),
   .bp_istr                    (                             ),
   .bp_pc                      (                             ),
-  .bp_jump_addr               (1'd0                         ),
+  .bp_jump_addr               (32'd0                         ),
   .bp_jump_en                 (1'd0                         ),
   .fd_valid                   (fd_valid                     ),
   .fd_ready                   (fd_ready                     ),
@@ -129,10 +158,11 @@ core_if_inst0(
  * because a load-use dependency cannot be satisfied by the EX/MW bypass path.
  */
 core_id core_id_inst0(
+  .de_ecall(de_ecall), .de_ebreak(de_ebreak), .de_wfi(de_wfi), .de_mret(de_mret),
   .clk                        (clk                          ),
   .rest                       (rest                         ),
-  .fd_valid                   (fd_valid                     ),
-  .fd_ready                   (fd_ready                     ),
+  .fd_valid                   (fd_valid && !csr_busy        ),
+  .fd_ready                   (id_ready                     ),
   .fd_istr                    (fd_istr                      ),
   .fd_pc                      (fd_pc                        ),
   .fd_jump                    (fd_jump                      ),
@@ -177,7 +207,7 @@ core_id core_id_inst0(
   .ex_flush_en                (flush_en                     ),
   .csr_read                   (csr_read                     ),
   .csr_read_addr              (csr_read_addr                ),
-  .csr_read_data              (csr_read_data                ),
+  .csr_read_data              (EXTERNAL_CSR ? csr_read_data : internal_read_data),
   .csr_write                  (csr_write                    ),
   .csr_write_addr             (csr_write_addr               ),
   .csr_write_data             (csr_write_data               ),
@@ -244,13 +274,9 @@ core_ex core_ex_inst0(
   .mw_csr                     (mw_csr                     ),
   .mw_csr_write               (mw_csr_write               ),
   .mw_csr_data                (mw_csr_data                ),
-  .exception_valid            (1'd0                       ),
-  .exception_ready            (                           ),
-  .exception_cause            (1'd0                       ),
-  .exception_csr_mtvec        (1'd0                       ),
-  .pc                         (                           ),
-  .next_pc                    (                           ),
-  .istr                       (                           ),
+  .de_ecall(de_ecall), .de_ebreak(de_ebreak), .de_wfi(de_wfi), .de_mret(de_mret),
+  .timer_irq(timer_irq), .wake(wake), .trap(trap), .mret(mret),
+  .trap_pc(trap_pc), .trap_cause(trap_cause),
   .jump_en                    (jump_en                    ),
   .jump_addr                  (jump_addr                  ),
   .flush_en                   (flush_en                   ),

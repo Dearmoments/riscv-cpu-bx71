@@ -14,6 +14,7 @@ module core_id(
   input  logic       fd_jump,
   /*给到ex*/
   output logic       de_valid,
+  output logic       de_ecall, de_ebreak, de_wfi, de_mret,
   output logic       de_start_handle,
   input  logic       de_ready,
   output logic[3:0]  de_alu_op,
@@ -231,9 +232,8 @@ assign mem_op               = ({3{istr_dc_info.istr_is_ld_lb||istr_dc_info.istr_
                               ({3{istr_dc_info.istr_is_ld_lhu                           }})&`MEM_OP_HU;
 assign is_br                = istr_dc_info.istr_is_br ||
                               istr_dc_info.istr_is_j  ||
-                              istr_dc_info.istr_is_jr ||
-                              istr_dc_info.istr_is_sys_mret;
-assign br_op                = ({4{(istr_dc_info.istr_is_j||istr_dc_info.istr_is_jr||istr_dc_info.istr_is_sys_mret)}}&`BR_OP_TRUE)|
+                              istr_dc_info.istr_is_jr;
+assign br_op                = ({4{(istr_dc_info.istr_is_j||istr_dc_info.istr_is_jr)}}&`BR_OP_TRUE)|
                               ({4{istr_dc_info.istr_is_br_beq                                                     }}&`BR_OP_EQ  )|
                               ({4{istr_dc_info.istr_is_br_bne                                                     }}&`BR_OP_NE  )|
                               ({4{istr_dc_info.istr_is_br_blt                                                     }}&`BR_OP_LT  )|
@@ -326,7 +326,7 @@ assign csr_read               =  ((((istr_dc_info.istr_is_sys_csrrw || istr_dc_i
                                      istr_dc_info.istr_is_sys_csrrs  ||
                                      istr_dc_info.istr_is_sys_csrrc  ||
                                      istr_dc_info.istr_is_sys_csrrsi ||
-                                     istr_dc_info.istr_is_sys_csrrci)) && fd_ready;
+                                     istr_dc_info.istr_is_sys_csrrci)) && fd_ready && fd_valid;
 assign reg_file_write_en      =  wb_reg_write&wb_valid;
 assign reg_file_write_addr    =  wb_rd;
 assign reg_file_write_data    =  wb_reg_data;
@@ -356,10 +356,14 @@ assign risk_detct_em_mem_read   = em_mem_read;
 /****************************************************************************************
 更新寄存器
 ****************************************************************************************/
-always @(posedge clk or negedge rest) begin
+always @(posedge clk) begin
   if(!rest) begin
     de_is_br       <= 1'd0;
     de_valid       <=1'd0;
+    de_ecall       <=1'b0;
+    de_ebreak      <=1'b0;
+    de_wfi         <=1'b0;
+    de_mret        <=1'b0;
     de_start_handle<=1'd0;
     de_csr_value   <=32'd0;
     de_alu_op      <= `ALU_OP_NOP;
@@ -371,8 +375,14 @@ always @(posedge clk or negedge rest) begin
     de_mem_read    <= 1'd0;
   end
   else begin
-    if(!de_valid||de_ready) begin
-      de_valid<=fd_valid;
+    if(de_ready) begin
+      // A load-use bubble or a wrong-path instruction has no architectural PC.
+      // Never present it to EX as a possible interrupt boundary.
+      de_valid  <= fd_valid && fd_ready;
+      de_ecall  <= istr_dc_info.istr_is_sys_ecall;
+      de_ebreak <= istr_dc_info.istr_is_sys_ebrea;
+      de_wfi    <= istr_dc_info.istr_is_sys_wfi;
+      de_mret   <= istr_dc_info.istr_is_sys_mret;
       de_start_handle<=1'd1;
       /*更新de寄存器组*/
       de_zimm                     <= istr_get_zimm(istr);

@@ -62,3 +62,6 @@ Release/
 ~$*
 .DS_Store
 Thumbs.db
+
+# Compiled RISC-V firmware images
+software/bx71_tests/*/*.mem
